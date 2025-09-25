@@ -1,0 +1,430 @@
+{% extends 'predictor/base.html' %}
+{% load format_extras %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="text-center mb-5">
+                    <h1 class="display-5 fw-bold">
+                        <i class="fas fa-balance-scale text-primary me-3"></i>
+                        {{ title }}
+                    </h1>
+                    <p class="lead text-muted">
+                        Comparaison de performance entre différents algorithmes de machine learning
+                    </p>
+                </div>
+
+                {% if has_comparison %}
+                <!-- Tableau de comparaison des performances -->
+                <div class="card-modern mb-5">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Performances des Modèles
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">
+                                            <i class="fas fa-robot me-2"></i>Modèle
+                                        </th>
+                                        <th scope="col">
+                                            <i class="fas fa-percentage me-2"></i>Score R² (%)
+                                        </th>
+                                        <th scope="col">
+                                            <i class="fas fa-dollar-sign me-2"></i>Erreur Absolue Moyenne
+                                        </th>
+                                        <th scope="col">
+                                            <i class="fas fa-chart-line me-2"></i>RMSE
+                                        </th>
+                                        <th scope="col">
+                                            <i class="fas fa-star me-2"></i>Évaluation
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for model_name, metrics in comparison_data.items %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ model_name }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge {% if metrics.r2_percentage > 75 %}bg-success{% elif metrics.r2_percentage > 60 %}bg-warning{% else %}bg-secondary{% endif %} fs-6">
+                                                {{ metrics.r2_percentage }}%
+                                            </span>
+                                        </td>
+                                        <td>${{ metrics.mae|floatformat:0|add_commas }}</td>
+                                        <td>${{ metrics.rmse|floatformat:0|add_commas }}</td>
+                                        <td>
+                                            {% if metrics.r2_percentage > 80 %}
+                                                <span class="text-success">
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="fas fa-star"></i>
+                                                    Excellent
+                                                </span>
+                                            {% elif metrics.r2_percentage > 70 %}
+                                                <span class="text-warning">
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                    Bon
+                                                </span>
+                                            {% else %}
+                                                <span class="text-secondary">
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                    Correct
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="alert alert-info mt-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Légende :</strong>
+                            <ul class="mb-0 mt-2">
+                                <li><strong>Score R²</strong> : Coefficient de détermination (plus proche de 100%, meilleur c'est)</li>
+                                <li><strong>MAE</strong> : Erreur absolue moyenne en dollars (plus faible, mieux c'est)</li>
+                                <li><strong>RMSE</strong> : Racine carrée de l'erreur quadratique moyenne (plus faible, mieux c'est)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Test avec tous les modèles -->
+                <div class="card-modern">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-test-tube me-2"></i>
+                            Test de Prédiction Comparatif
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">
+                            Testez les prédictions de tous les modèles simultanément avec les mêmes données d'entrée.
+                        </p>
+                        
+                        <form id="comparisonForm">
+                            {% csrf_token %}
+                            
+                            <!-- Données de test rapide -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">Exemples de Test Rapide</h5>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillExample('coastal')">
+                                            <i class="fas fa-water me-1"></i> Maison Côtière
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillExample('inland')">
+                                            <i class="fas fa-mountain me-1"></i> Maison Intérieure
+                                        </button>
+                                        <button type="button" class="btn btn-outline-warning btn-sm" onclick="fillExample('luxury')">
+                                            <i class="fas fa-crown me-1"></i> Maison de Luxe
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Formulaire simplifié -->
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="longitude" class="form-label">Longitude</label>
+                                        <input type="number" step="0.01" class="form-control" id="longitude" name="longitude" placeholder="-122.23" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="latitude" class="form-label">Latitude</label>
+                                        <input type="number" step="0.01" class="form-control" id="latitude" name="latitude" placeholder="37.88" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="median_income" class="form-label">Revenu Médian</label>
+                                        <input type="number" step="0.1" class="form-control" id="median_income" name="median_income" placeholder="5.5" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="ocean_proximity" class="form-label">Proximité Océan</label>
+                                        <select class="form-control" id="ocean_proximity" name="ocean_proximity" required>
+                                            <option value="">Choisir...</option>
+                                            <option value="<1H OCEAN">&lt;1H OCEAN</option>
+                                            <option value="INLAND">INLAND</option>
+                                            <option value="ISLAND">ISLAND</option>
+                                            <option value="NEAR BAY">NEAR BAY</option>
+                                            <option value="NEAR OCEAN">NEAR OCEAN</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="housing_median_age" class="form-label">Âge Médian</label>
+                                        <input type="number" class="form-control" id="housing_median_age" name="housing_median_age" placeholder="25" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="total_rooms" class="form-label">Total Pièces</label>
+                                        <input type="number" class="form-control" id="total_rooms" name="total_rooms" placeholder="2000" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="total_bedrooms" class="form-label">Total Chambres</label>
+                                        <input type="number" class="form-control" id="total_bedrooms" name="total_bedrooms" placeholder="400" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="population" class="form-label">Population</label>
+                                        <input type="number" class="form-control" id="population" name="population" placeholder="3000" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="households" class="form-label">Ménages</label>
+                                        <input type="number" class="form-control" id="households" name="households" placeholder="500" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-balance-scale me-2"></i>
+                                    Comparer les Prédictions
+                                    <span class="loading d-none ms-2">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Résultats de comparaison -->
+                        <div id="comparisonResults" class="mt-5" style="display: none;">
+                            <h5 class="text-primary mb-4">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Résultats de la Comparaison
+                            </h5>
+                            <div id="resultsContainer" class="row">
+                                <!-- Les résultats seront insérés ici -->
+                            </div>
+                        </div>
+
+                        <!-- Zone d'erreur -->
+                        <div id="errorMessage" class="alert alert-danger mt-4" style="display: none;">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorText"></span>
+                        </div>
+                    </div>
+                </div>
+
+                {% else %}
+                <!-- Message si pas de comparaison disponible -->
+                <div class="card-modern">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                        <h4>Comparaison Non Disponible</h4>
+                        <p class="text-muted mb-4">
+                            Les modèles n'ont pas encore été entraînés avec la fonction de comparaison.<br>
+                            {% if error %}
+                            <small class="text-danger">Erreur: {{ error }}</small>
+                            {% endif %}
+                        </p>
+                        <a href="{% url 'home' %}" class="btn btn-primary">
+                            <i class="fas fa-home me-2"></i>
+                            Retour à l'Accueil
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Exemples de données
+const examples = {
+    coastal: {
+        longitude: -122.23,
+        latitude: 37.88,
+        housing_median_age: 25,
+        total_rooms: 2000,
+        total_bedrooms: 400,
+        population: 3000,
+        households: 500,
+        median_income: 8.0,
+        ocean_proximity: 'NEAR BAY'
+    },
+    inland: {
+        longitude: -119.5,
+        latitude: 36.0,
+        housing_median_age: 15,
+        total_rooms: 1500,
+        total_bedrooms: 300,
+        population: 2000,
+        households: 400,
+        median_income: 5.0,
+        ocean_proximity: 'INLAND'
+    },
+    luxury: {
+        longitude: -122.4,
+        latitude: 37.7,
+        housing_median_age: 10,
+        total_rooms: 3000,
+        total_bedrooms: 600,
+        population: 4000,
+        households: 800,
+        median_income: 10.0,
+        ocean_proximity: '<1H OCEAN'
+    }
+};
+
+function fillExample(type) {
+    const example = examples[type];
+    if (!example) return;
+    
+    Object.keys(example).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.value = example[key];
+        }
+    });
+}
+
+document.getElementById('comparisonForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const loading = submitBtn.querySelector('.loading');
+    const resultsDiv = document.getElementById('comparisonResults');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const errorDiv = document.getElementById('errorMessage');
+    const errorText = document.getElementById('errorText');
+    
+    // État de chargement
+    submitBtn.disabled = true;
+    loading.classList.remove('d-none');
+    resultsDiv.style.display = 'none';
+    errorDiv.style.display = 'none';
+    
+    try {
+        // Récupération des données
+        const formData = new FormData(form);
+        const data = {};
+        for (let [key, value] of formData.entries()) {
+            if (key !== 'csrfmiddlewaretoken') {
+                data[key] = value;
+            }
+        }
+        
+        console.log('Données envoyées:', data);
+        
+        // Appel API
+        const response = await fetch('/compare/api/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        console.log('Résultat reçu:', result);
+        
+        if (result.success) {
+            // Affichage des résultats
+            displayComparisonResults(result.predictions, result.comparison_data);
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            errorText.textContent = result.error || 'Erreur inconnue';
+            errorDiv.style.display = 'block';
+        }
+        
+    } catch (error) {
+        console.error('Erreur:', error);
+        errorText.textContent = 'Erreur de connexion. Veuillez réessayer.';
+        errorDiv.style.display = 'block';
+    } finally {
+        submitBtn.disabled = false;
+        loading.classList.add('d-none');
+    }
+});
+
+function displayComparisonResults(predictions, comparisonData) {
+    const container = document.getElementById('resultsContainer');
+    container.innerHTML = '';
+    
+    // Trier par prix décroissant
+    const sortedPredictions = Object.entries(predictions).sort((a, b) => b[1].price - a[1].price);
+    
+    sortedPredictions.forEach(([modelName, prediction]) => {
+        const metrics = comparisonData ? comparisonData[modelName] : null;
+        
+        const card = document.createElement('div');
+        card.className = 'col-md-4 mb-3';
+        card.innerHTML = `
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">${modelName}</h5>
+                    <div class="display-6 fw-bold text-success mb-2">${prediction.formatted_price}</div>
+                    ${metrics ? `
+                        <small class="text-muted">
+                            Précision: ${metrics.r2_percentage}%<br>
+                            Erreur: $${Math.round(metrics.mae).toLocaleString()}
+                        </small>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Template filter pour ajouter des virgules
+document.addEventListener('DOMContentLoaded', function() {
+    // Code d'initialisation si nécessaire
+});
+</script>
+{% endblock %}

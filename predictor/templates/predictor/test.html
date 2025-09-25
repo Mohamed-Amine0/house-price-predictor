@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Prédiction</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>Test de Prédiction Simple</h1>
+    
+    <div id="test-result" style="border: 1px solid #ccc; padding: 20px; margin: 20px 0;">
+        <h2>Résultat du Test</h2>
+        <div id="result-content">Cliquez sur le bouton pour tester</div>
+    </div>
+    
+    <button onclick="testPrediction()">Tester la Prédiction</button>
+    
+    <script>
+    async function testPrediction() {
+        const testData = {
+            longitude: -122.23,
+            latitude: 37.88,
+            housing_median_age: 41.0,
+            total_rooms: 880.0,
+            total_bedrooms: 129.0,
+            population: 322.0,
+            households: 126.0,
+            median_income: 8.3252,
+            ocean_proximity: 'NEAR BAY'
+        };
+        
+        document.getElementById('result-content').innerHTML = 'Test en cours...';
+        
+        try {
+            const response = await fetch('/predict/api/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(testData)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                document.getElementById('result-content').innerHTML = 
+                    `<strong>Succès!</strong><br>
+                     Prix prédit: ${result.formatted_price}<br>
+                     Données: <pre>${JSON.stringify(result.house_features, null, 2)}</pre>`;
+            } else {
+                document.getElementById('result-content').innerHTML = 
+                    `<strong style="color: red;">Erreur:</strong> ${result.error}`;
+            }
+        } catch (error) {
+            document.getElementById('result-content').innerHTML = 
+                `<strong style="color: red;">Erreur de connexion:</strong> ${error.message}`;
+        }
+    }
+    </script>
+</body>
+</html>

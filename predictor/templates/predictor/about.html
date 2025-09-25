@@ -1,0 +1,252 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="text-center mb-5">
+                    <h1 class="display-5 fw-bold">
+                        <i class="fas fa-info-circle text-primary me-3"></i>
+                        {{ title }}
+                    </h1>
+                    <p class="lead text-muted">
+                        Découvrez les détails techniques derrière cette application
+                    </p>
+                </div>
+                
+                <!-- Projet -->
+                <div class="card-modern mb-5">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-project-diagram me-2"></i>
+                            Notre Projet
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <h5 class="text-primary mb-3">Objectifs du Projet</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fas fa-target me-2 text-primary"></i>
+                                        <strong>{{ project_info.objective }}</strong>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-calendar me-2 text-primary"></i>
+                                        <strong>Date :</strong> {{ project_info.date }}
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-database me-2 text-primary"></i>
+                                        <strong>Dataset :</strong> {{ project_info.dataset }}
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                                        <strong>Performance :</strong> 
+                                        <span class="badge bg-success">{{ project_info.model_score }}</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-brain me-2 text-primary"></i>
+                                        <strong>Algorithme :</strong> {{ project_info.model_type }}
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-6">
+                                <h5 class="text-success mb-3">Méthodologie Appliquée</h5>
+                                <ol class="ps-3">
+                                    <li class="mb-2">Analyse exploratoire des données</li>
+                                    <li class="mb-2">Nettoyage et preprocessing</li>
+                                    <li class="mb-2">Feature engineering avancé</li>
+                                    <li class="mb-2">Entraînement et optimisation du modèle</li>
+                                    <li class="mb-2">Développement de l'interface web</li>
+                                    <li class="mb-2">Tests et validation des performances</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Version Web -->
+                <div class="card-modern mb-5">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-users me-2"></i>
+                            Application Web - Travail Collaboratif
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <h5 class="text-success mb-3">Équipe de Développement</h5>
+                                <ul class="list-unstyled">
+                                    {% for member in web_version.team_members %}
+                                    <li class="mb-2">
+                                        <i class="fas fa-user-graduate me-2 text-primary"></i>
+                                        <strong>{{ member }}</strong>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                <div class="alert alert-info mt-3">
+                                    <i class="fas fa-handshake me-2"></i>
+                                    <strong>Approche :</strong> {{ web_version.description }}
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <h5 class="text-success mb-3">Stack Technique</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fab fa-python me-2 text-primary"></i>
+                                        <strong>Backend :</strong> {{ web_version.framework }}
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fab fa-html5 me-2 text-danger"></i>
+                                        <strong>Frontend :</strong> HTML5, CSS3, Bootstrap 5
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fab fa-js me-2 text-warning"></i>
+                                        <strong>JavaScript :</strong> ES6+, Fetch API
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-robot me-2 text-info"></i>
+                                        <strong>ML :</strong> Scikit-learn, Pandas, NumPy
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-palette me-2 text-secondary"></i>
+                                        <strong>Design :</strong> Palette inspirée Claude.ai
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-lg-12">
+                                <h5 class="text-warning mb-3">Fonctionnalités Développées</h5>
+                                <div class="row">
+                                    {% for feature in web_version.features %}
+                                    <div class="col-md-6 mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        {{ feature }}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Détails Techniques -->
+                <div class="card-modern mb-5">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">
+                            <i class="fas fa-cog me-2"></i>
+                            Détails Techniques du Modèle
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <h6 class="text-primary">Variables d'Entrée</h6>
+                                <ul class="small">
+                                    <li>Longitude / Latitude</li>
+                                    <li>Âge médian du logement</li>
+                                    <li>Total des pièces</li>
+                                    <li>Total des chambres</li>
+                                    <li>Population</li>
+                                    <li>Nombre de ménages</li>
+                                    <li>Revenu médian</li>
+                                    <li>Proximité océanique</li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-4">
+                                <h6 class="text-success">Preprocessing</h6>
+                                <ul class="small">
+                                    <li>Transformation logarithmique</li>
+                                    <li>Encodage One-Hot</li>
+                                    <li>Création de ratios</li>
+                                    <li>Suppression des valeurs manquantes</li>
+                                    <li>Normalisation automatique</li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-4">
+                                <h6 class="text-warning">Évaluation</h6>
+                                <ul class="small">
+                                    <li>Score R² : 81.9%</li>
+                                    <li>Split : 80% train / 20% test</li>
+                                    <li>Erreur absolue moyenne : ~$32,561</li>
+                                    <li>20,433 observations utilisées</li>
+                                    <li>Random Forest avec 100 arbres</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Architecture -->
+                <div class="card-modern">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-sitemap me-2"></i>
+                            Architecture de l'Application
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-lg-3 text-center mb-3">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-user fa-2x text-primary mb-2"></i>
+                                    <h6>Utilisateur</h6>
+                                    <small class="text-muted">Interface web</small>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 text-center mb-3">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fab fa-python fa-2x text-success mb-2"></i>
+                                    <h6>Django</h6>
+                                    <small class="text-muted">Framework web</small>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 text-center mb-3">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-brain fa-2x text-warning mb-2"></i>
+                                    <h6>ML Model</h6>
+                                    <small class="text-muted">Random Forest</small>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 text-center mb-3">
+                                <div class="p-3 bg-light rounded">
+                                    <i class="fas fa-chart-bar fa-2x text-info mb-2"></i>
+                                    <h6>Résultat</h6>
+                                    <small class="text-muted">Prix prédit</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h6 class="mb-3">Flux de Données</h6>
+                            <p class="mb-0 small text-muted">
+                                <strong>Saisie utilisateur</strong> → <strong>Validation Django</strong> → 
+                                <strong>Preprocessing identique</strong> → <strong>Modèle Random Forest</strong> → 
+                                <strong>Prédiction</strong> → <strong>Affichage formaté</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Call to Action -->
+                <div class="text-center mt-5">
+                    <a href="{% url 'predict_form' %}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-calculator me-2"></i>
+                        Tester le Modèle
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-home me-2"></i>
+                        Retour Accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,358 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="text-center mb-5">
+                    <h1 class="display-5 fw-bold">
+                        <i class="fas fa-calculator text-primary me-3"></i>
+                        {{ title }}
+                    </h1>
+                    <p class="lead text-muted">
+                        Remplissez le formulaire ci-dessous pour obtenir une estimation précise
+                    </p>
+                </div>
+                
+                <div class="card-modern">
+                    <div class="card-header bg-primary text-white text-center py-3">
+                        <h4 class="mb-0">
+                            <i class="fas fa-home me-2"></i>
+                            Caractéristiques de votre bien
+                        </h4>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <form id="prediction-form">
+                            {% csrf_token %}
+                            
+                            <!-- Section Localisation -->
+                            <div class="mb-4">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    Localisation
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="longitude" class="form-label fw-bold">
+                                                Longitude <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" step="0.000001" class="form-control" 
+                                                   id="longitude" name="longitude" 
+                                                   placeholder="-122.23" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Exemple: -122.23 (Californie)
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="latitude" class="form-label fw-bold">
+                                                Latitude <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" step="0.000001" class="form-control" 
+                                                   id="latitude" name="latitude" 
+                                                   placeholder="37.88" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Exemple: 37.88 (Californie)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section Propriété -->
+                            <div class="mb-4">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-home me-2"></i>
+                                    Caractéristiques du bien
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="housing_median_age" class="form-label fw-bold">
+                                                Âge médian du logement <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" min="1" max="100" class="form-control" 
+                                                   id="housing_median_age" name="housing_median_age" 
+                                                   placeholder="25" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                En années (1-100)
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="ocean_proximity" class="form-label fw-bold">
+                                                Proximité océanique <span class="text-danger">*</span>
+                                            </label>
+                                            <select class="form-control" id="ocean_proximity" name="ocean_proximity" required>
+                                                <option value="">Choisissez...</option>
+                                                {% for choice in ocean_proximity_choices %}
+                                                    <option value="{{ choice }}">{{ choice }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Distance par rapport à l'océan
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section Pièces -->
+                            <div class="mb-4">
+                                <h5 class="text-secondary mb-3">
+                                    <i class="fas fa-door-open me-2"></i>
+                                    Espaces et pièces
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="total_rooms" class="form-label fw-bold">
+                                                Total des pièces <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" min="1" class="form-control" 
+                                                   id="total_rooms" name="total_rooms" 
+                                                   placeholder="2000" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Nombre total de pièces dans l'immeuble
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="total_bedrooms" class="form-label fw-bold">
+                                                Total des chambres <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" min="1" class="form-control" 
+                                                   id="total_bedrooms" name="total_bedrooms" 
+                                                   placeholder="400" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Nombre total de chambres dans l'immeuble
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section Démographique -->
+                            <div class="mb-4">
+                                <h5 class="text-warning mb-3">
+                                    <i class="fas fa-users me-2"></i>
+                                    Données démographiques
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="population" class="form-label fw-bold">
+                                                Population <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" min="1" class="form-control" 
+                                                   id="population" name="population" 
+                                                   placeholder="3000" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Nombre d'habitants
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="households" class="form-label fw-bold">
+                                                Ménages <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" min="1" class="form-control" 
+                                                   id="households" name="households" 
+                                                   placeholder="500" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Nombre de foyers
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="median_income" class="form-label fw-bold">
+                                                Revenu médian <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="number" step="0.01" min="0.01" class="form-control" 
+                                                   id="median_income" name="median_income" 
+                                                   placeholder="5.5" required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                En dizaines de milliers $US
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bouton de soumission -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" id="predict-btn">
+                                    <i class="fas fa-magic me-2"></i>
+                                    Prédire le Prix
+                                    <div class="spinner-border spinner-border-sm ms-2 loading" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Zone de résultats -->
+                <div id="prediction-result" class="prediction-result">
+                    <h3 class="mb-3">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Estimation du Prix
+                    </h3>
+                    <div id="price-display" class="display-4 fw-bold mb-3"></div>
+                    <p class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Cette estimation est basée sur notre modèle Random Forest avec une précision de 81.9%
+                    </p>
+                </div>
+
+                <!-- Zone d'erreur -->
+                <div id="error-alert" class="alert alert-danger mt-3" style="display: none;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span id="error-message"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('prediction-form');
+    const predictBtn = document.getElementById('predict-btn');
+    const loading = document.querySelector('.loading');
+    const resultDiv = document.getElementById('prediction-result');
+    const priceDisplay = document.getElementById('price-display');
+    const errorAlert = document.getElementById('error-alert');
+    const errorMessage = document.getElementById('error-message');
+
+    // Initialement masquer le loading
+    loading.style.display = 'none';
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        console.log('Formulaire soumis'); // Debug
+        
+        // Affichage du loading
+        predictBtn.disabled = true;
+        loading.style.display = 'inline-block';
+        resultDiv.classList.remove('show');
+        errorAlert.style.display = 'none';
+        
+        // Récupération des données du formulaire
+        const formData = new FormData(form);
+        const data = {};
+        
+        // Conversion en objet JavaScript
+        for (let [key, value] of formData.entries()) {
+            if (key !== 'csrfmiddlewaretoken') {
+                data[key] = value;
+            }
+        }
+        
+        console.log('Données à envoyer:', data); // Debug
+        
+        try {
+            const response = await fetch('/predict/api/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(data)
+            });
+            
+            console.log('Réponse reçue:', response.status); // Debug
+            
+            const result = await response.json();
+            console.log('Résultat:', result); // Debug
+            
+            if (result.success) {
+                // Affichage du résultat
+                priceDisplay.textContent = result.formatted_price;
+                resultDiv.classList.add('show');
+                
+                // Scroll vers le résultat
+                setTimeout(() => {
+                    resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 300);
+            } else {
+                // Affichage de l'erreur
+                errorMessage.textContent = result.error || 'Erreur inconnue';
+                errorAlert.style.display = 'block';
+                setTimeout(() => {
+                    errorAlert.scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+            }
+        } catch (error) {
+            console.error('Erreur fetch:', error); // Debug
+            errorMessage.textContent = 'Erreur de connexion. Veuillez réessayer.';
+            errorAlert.style.display = 'block';
+        } finally {
+            // Masquage du loading
+            predictBtn.disabled = false;
+            loading.style.display = 'none';
+        }
+    });
+
+    // Fonction pour récupérer le token CSRF
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Validation en temps réel
+    const inputs = form.querySelectorAll('input[type="number"]');
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            // Ne pas empêcher les valeurs négatives pour longitude et latitude
+            if (this.id !== 'longitude' && this.id !== 'latitude' && this.value < 0) {
+                this.value = Math.abs(this.value);
+            }
+        });
+    });
+    
+    // Ajouter des exemples de valeurs par défaut
+    document.getElementById('longitude').placeholder = 'Ex: -122.23';
+    document.getElementById('latitude').placeholder = 'Ex: 37.88';
+    document.getElementById('housing_median_age').placeholder = 'Ex: 25';
+    document.getElementById('total_rooms').placeholder = 'Ex: 2000';
+    document.getElementById('total_bedrooms').placeholder = 'Ex: 400';
+    document.getElementById('population').placeholder = 'Ex: 3000';
+    document.getElementById('households').placeholder = 'Ex: 500';
+    document.getElementById('median_income').placeholder = 'Ex: 5.5';
+});
+</script>
+{% endblock %}

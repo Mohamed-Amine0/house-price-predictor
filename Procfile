@@ -1,0 +1,1 @@
+web: gunicorn house_price_predictor.wsgi --log-file -
