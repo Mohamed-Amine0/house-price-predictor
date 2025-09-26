@@ -4,6 +4,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 import json
 from .ml_model import predictor
+from .db import SessionLocal, Prediction
+import json
 
 def home(request):
     """
@@ -253,3 +255,29 @@ def predict_with_comparison(request):
             'success': False,
             'error': f'Erreur serveur: {str(e)}'
         })
+    
+@require_http_methods(["GET"])
+def list_predictions_view(request):
+    from django.http import JsonResponse
+    from .db import SessionLocal, Prediction
+    import json
+
+    session = SessionLocal()
+    try:
+        rows = session.query(Prediction).order_by(Prediction.id.desc()).limit(200).all()
+        data = []
+        for r in rows:
+            try:
+                inp = json.loads(r.input_data)
+            except Exception:
+                inp = r.input_data
+            data.append({
+                "id": r.id,
+                "model_name": r.model_name,
+                "predicted_price": r.predicted_price,
+                "input_data": inp,
+                "created_at": r.created_at.isoformat() if r.created_at else None
+            })
+        return JsonResponse({"predictions": data})
+    finally:
+        session.close()
