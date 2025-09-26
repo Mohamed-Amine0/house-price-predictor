@@ -12,6 +12,7 @@ from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, r2_score, mean_squared_error
 import joblib
 import os
+from .db import init_db, save_prediction
 
 class HousePricePredictor:
     def __init__(self):
@@ -23,9 +24,6 @@ class HousePricePredictor:
         self.model_comparison = None
         
     def load_and_prepare_data(self):
-        """
-        Charge et prépare les données exactement comme dans le projet original
-        """
         try:
             # Charger les données
             data_path = os.path.join(os.path.dirname(__file__), 'housing.csv')
@@ -40,9 +38,7 @@ class HousePricePredictor:
             return None
     
     def preprocess_data(self, data):
-        """
-        Applique le preprocessing identique au projet original
-        """
+        
         # Copie pour éviter de modifier les données originales
         processed_data = data.copy()
         
@@ -61,7 +57,7 @@ class HousePricePredictor:
         processed_data['household_rooms'] = processed_data['total_rooms'] / processed_data['households']
         
         return processed_data
-    
+    # 
     def train_model(self, compare_models=True):
         """
         Entraîne et compare plusieurs modèles de machine learning
@@ -94,7 +90,7 @@ class HousePricePredictor:
             # Comparaison des modèles
             comparison_results = {}
             
-            print("🔄 Comparaison des modèles en cours...")
+            print(" Comparaison des modèles en cours...")
             print("=" * 60)
             
             for model_name, model in models_to_test.items():
@@ -209,9 +205,18 @@ class HousePricePredictor:
             
             # Prédiction
             prediction = model_to_use.predict(processed_input)[0]
-            
-            return max(0, prediction)  # Éviter les prix négatifs
-            
+            #return max(0, prediction)  # Éviter les prix négatifs
+            #prediction = model_to_use.predict(processed_input)[0]
+            price = max(0, prediction)  # Éviter les prix négatifs
+
+            # Sauvegarder la prédiction dans la base de données
+            try:
+                save_prediction(house_features, model_name or "best_model", price)
+            except Exception as e:
+                print(f"Erreur lors de la sauvegarde de la prédiction: {e}")
+            return price
+        
+          
         except Exception as e:
             print(f"Erreur lors de la prédiction: {e}")
             return None
@@ -292,3 +297,8 @@ class HousePricePredictor:
 
 # Instance globale pour être utilisée dans Django
 predictor = HousePricePredictor()
+# Ensure DB and tables exist
+try:
+    init_db()
+except Exception:
+    pass
